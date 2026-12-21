@@ -1,41 +1,87 @@
 <!DOCTYPE html>
 <html lang="sw"><head><meta charset="UTF-8"><meta name="viewport" content="width=device-width,initial-scale=1">
-<title>JMO FOODS - Live Firebase</title>
+<title>JMO FOODS</title>
 <script src="https://cdn.tailwindcss.com"></script>
-<style>body{font-family:sans-serif;background:#FFF7ED}.card{background:#fff;border-radius:16px;padding:16px;box-shadow:0 4px 12px rgba(0,0,0,.08)}</style>
-</head><body class="p-3 max-w-md mx-auto">
-<div class="text-center py-4"><h1 class="text-3xl font-black">🍔 JMO FOODS <span class="text-xs bg-green-500 text-white px-2 py-1 rounded-full">LIVE • FIREBASE</span></h1><p class="text-sm text-gray-500">Tanga • Mteja akijisajili unamuona live</p><p id="status" class="text-xs font-bold text-blue-600 mt-1">⏳ Inaunganisha Firebase...</p></div>
+<style>
+body{background:#111111;color:#fff;font-family:sans-serif}
+.card{background:#1E1E1E;border-radius:20px;padding:16px;border:1px solid #2A2A2A}
+.box{cursor:pointer;transition:.15s}.box:active{transform:scale(.97)}
+input,select{background:#222!important;color:#fff!important;border:1px solid #333!important}
+.orangeBox{background:linear-gradient(135deg,#FF8A00,#FF4D00);border-radius:22px;padding:18px}
+.orangeBox2{background:linear-gradient(135deg,#E85D00,#C2410C);border-radius:22px;padding:18px}
+</style>
+</head><body class="p-3 max-w-md mx-auto min-h-screen">
 
-<div id="auth" class="card">
-<h2 class="font-bold text-lg mb-2">Ingia / Jisajili</h2>
-<input id="name" placeholder="Jina lako" class="w-full border p-3 rounded-xl mb-2">
-<input id="phone" placeholder="Namba ya simu 07XX" class="w-full border p-3 rounded-xl mb-2">
-<input id="pass" placeholder="Password (mf 1234)" class="w-full border p-3 rounded-xl mb-2">
-<select id="role" class="w-full border p-3 rounded-xl mb-3"><option value="client">Mimi ni Mteja</option><option value="restaurant">Mimi ni Restaurant</option><option value="admin">Mimi ni Admin</option></select>
-<button onclick="login()" class="w-full bg-orange-500 text-white font-bold p-3 rounded-xl">INGIA / JISAJILI →</button>
-<p class="text-xs text-gray-500 mt-2 text-center">Admin: jina <b>jmo</b> / pass <b>1234</b> • Restaurant: jina la restaurant / pass yako</p>
+<!-- HEADER - TAP MARA 5 KWA ADMIN -->
+<div class="text-center py-5 select-none">
+<div class="flex justify-end"><span class="text-xs font-bold text-green-400 border border-green-500/40 bg-green-500/10 px-2 py-1 rounded-full">● LIVE</span></div>
+<h1 id="logo" onclick="tapLogo()" class="text-[56px] leading-[0.9] font-black tracking-tight cursor-pointer">JMO<br><span class="text-orange-500">FOODS 🍔</span></h1>
+<p class="text-sm text-gray-400 mt-2">Chakula Kitamu <span class="text-orange-500">•</span> Tanga <span class="text-orange-500">•</span> Delivery Haraka</p>
+<p id="tapHint" class="text-[11px] text-gray-500 mt-1 h-4"></p>
+<div class="h-[3px] w-32 bg-gradient-to-r from-orange-500 to-transparent mx-auto mt-2 rounded-full"></div>
 </div>
 
+<!-- HOME - VIBOX 2 BOLD ORANGE -->
+<div id="home">
+<div onclick="chooseRole('client')" class="box orangeBox mb-3 flex items-center gap-3">
+<div class="w-16 h-16 bg-white/20 rounded-2xl flex items-center justify-center text-4xl shrink-0">🧑‍🍽️</div>
+<div class="flex-1"><p class="font-black text-lg leading-none">MIMI NI</p><h2 class="font-black text-[32px] leading-none">MTEJA</h2><p class="text-[13px] text-white/90 mt-1">Agiza chakula • Lipa • Fuatilia oda</p></div>
+<div class="w-10 h-10 bg-white rounded-full flex items-center justify-center text-orange-600 font-black text-xl shrink-0">→</div>
+</div>
+
+<div onclick="chooseRole('restaurant')" class="box orangeBox2 flex items-center gap-3">
+<div class="w-16 h-16 bg-white/20 rounded-2xl flex items-center justify-center text-4xl shrink-0">🏪</div>
+<div class="flex-1"><h2 class="font-black text-[24px] leading-tight">RESTAURANT<br>OWNER</h2><p class="text-[13px] text-white/90 mt-1">Pokea oda • Thibitisha malipo • Uza</p></div>
+<div class="w-10 h-10 bg-white rounded-full flex items-center justify-center text-orange-600 font-black text-xl shrink-0">→</div>
+</div>
+
+<div class="flex justify-between text-[11px] text-gray-300 mt-4 px-1">
+<span>🛵 Delivery Haraka</span><span>🛡️ Malipo Salama</span><span>🕐 Fungua 24/7</span>
+</div>
+<p class="text-center text-sm text-gray-400 mt-5">Karibu <b class="text-orange-500">JMO FOODS</b> • Chagua upande wako</p>
+</div>
+
+<!-- LOGIN MTEJA / RESTAURANT -->
+<div id="auth" class="card hidden">
+<button onclick="goHome()" class="text-sm text-gray-400 mb-2">← Rudi</button>
+<h2 id="authTitle" class="font-bold text-lg mb-3">Ingia</h2>
+<input id="name" placeholder="Jina lako / Jina la Restaurant" class="w-full p-3 rounded-xl mb-2">
+<input id="phone" placeholder="Namba ya simu 07XX" class="w-full p-3 rounded-xl mb-2">
+<input id="pass" placeholder="Password (mf 1234)" class="w-full p-3 rounded-xl mb-2">
+<button onclick="login()" class="w-full bg-orange-500 text-white font-bold p-3 rounded-xl">INGIA →</button>
+</div>
+
+<!-- ADMIN - IMEFICHWA - TAP LOGO MARA 5 -->
+<div id="adminAuth" class="card hidden border-2 !border-red-500">
+<button onclick="goHome()" class="text-sm text-gray-400 mb-2">← Rudi</button>
+<h2 class="font-bold text-lg mb-3">🔐 ADMIN - JMO FOODS</h2>
+<input id="adminName" placeholder="Username" class="w-full p-3 rounded-xl mb-2">
+<input id="adminPass" type="password" placeholder="Password" class="w-full p-3 rounded-xl mb-2">
+<button onclick="adminLogin()" class="w-full bg-white text-black font-bold p-3 rounded-xl">INGIA ADMIN →</button>
+<p class="text-xs text-gray-500 mt-2 text-center">jmo / 1234</p>
+</div>
+
+<!-- APP - CONTENT ZA NDANI ZILE ZILE -->
 <div id="app" class="hidden">
-<div class="flex justify-between items-center mb-3"><div><b id="meName"></b><br><span id="meRole" class="text-xs bg-orange-100 px-2 py-1 rounded-full"></span></div><button onclick="logout()" class="bg-gray-200 px-3 py-1 rounded-lg text-sm">Toka</button></div>
+<div class="flex justify-between items-center mb-3"><div><b id="meName"></b><br><span id="meRole" class="text-xs bg-orange-500 px-2 py-1 rounded-full"></span></div><button onclick="logout()" class="bg-white/10 px-3 py-1 rounded-lg text-sm">Toka</button></div>
 
 <div id="adminPanel" class="hidden space-y-3">
-<div class="card"><h3 class="font-bold">👥 Wateja Waliojisajili (LIVE) - <span id="clientCount">0</span></h3><div id="clientList" class="text-sm mt-2 space-y-1"></div></div>
-<div class="card"><h3 class="font-bold">🏪 Restaurants - <span id="restCount">0</span></h3><div id="restList" class="text-sm mt-2 space-y-1"></div></div>
+<div class="card"><h3 class="font-bold">👥 Wateja (LIVE) - <span id="clientCount">0</span></h3><div id="clientList" class="text-sm mt-2 space-y-1 text-gray-200"></div></div>
+<div class="card"><h3 class="font-bold">🏪 Restaurants - <span id="restCount">0</span></h3><div id="restList" class="text-sm mt-2 space-y-1 text-gray-200"></div></div>
 <div class="card"><h3 class="font-bold">📦 Oda Zote (LIVE) - <span id="orderCount">0</span></h3><div id="orderList" class="text-sm mt-2 space-y-2"></div></div>
 </div>
 
 <div id="clientPanel" class="hidden space-y-3">
 <div class="card"><h3 class="font-bold">🍔 Chagua Chakula</h3>
-<select id="food" class="w-full border p-3 rounded-xl mt-2"><option>Chips Mayai - 5000</option><option>Chips Kuku - 8000</option><option>Pilau - 6000</option><option>Biriani - 7000</option><option>Burger - 9000</option></select>
-<input id="qty" type="number" value="1" class="w-full border p-3 rounded-xl mt-2">
-<input id="loc" placeholder="Mahali ulipo (mf Soko, Tanga)" class="w-full border p-3 rounded-xl mt-2">
+<select id="food" class="w-full p-3 rounded-xl mt-2"><option>Chips Mayai - 5000</option><option>Chips Kuku - 8000</option><option>Pilau - 6000</option><option>Biriani - 7000</option><option>Burger - 9000</option></select>
+<input id="qty" type="number" value="1" class="w-full p-3 rounded-xl mt-2">
+<input id="loc" placeholder="Mahali ulipo (mf Soko, Tanga)" class="w-full p-3 rounded-xl mt-2">
 <button onclick="placeOrder()" class="w-full bg-green-500 text-white font-bold p-3 rounded-xl mt-2">WEKA ODA →</button></div>
-<div class="card"><h3 class="font-bold">📦 Oda Zangu</h3><div id="myOrders" class="text-sm mt-2"></div></div>
+<div class="card"><h3 class="font-bold">📦 Oda Zangu</h3><div id="myOrders" class="text-sm mt-2 text-gray-200"></div></div>
 </div>
 
 <div id="restPanel" class="hidden space-y-3">
-<div class="card"><h3 class="font-bold">📦 Oda Zilizoingia (LIVE)</h3><div id="restOrders" class="text-sm mt-2"></div></div>
+<div class="card"><h3 class="font-bold">📦 Oda Zilizoingia (LIVE)</h3><div id="restOrders" class="text-sm mt-2 text-gray-200"></div></div>
 </div>
 </div>
 
@@ -44,29 +90,16 @@ import {initializeApp} from "https://www.gstatic.com/firebasejs/10.12.2/firebase
 import {getFirestore,collection,addDoc,onSnapshot,query,orderBy,updateDoc,doc} from "https://www.gstatic.com/firebasejs/10.12.2/firebase-firestore.js";
 const firebaseConfig={apiKey:"AIzaSyCWJMK7p3f0UNo2VBZTTgvXW5fovj6ENdc",authDomain:"jmofoods-6cc98.firebaseapp.com",projectId:"jmofoods-6cc98",storageBucket:"jmofoods-6cc98.firebasestorage.app",messagingSenderId:"457778034181",appId:"1:457778034181:web:97fe536dc025f09bbfe6c"};
 const app=initializeApp(firebaseConfig); const db=getFirestore(app);
-let me=null, allClients=[], allRests=[], allOrders=[];
-document.getElementById('status').innerText="✅ Imeunganishwa na Firebase - LIVE!";
-window.login=async()=>{
- const name=document.getElementById('name').value.trim(), phone=document.getElementById('phone').value.trim(), pass=document.getElementById('pass').value.trim(), role=document.getElementById('role').value;
- if(!name||!phone) return alert("Weka jina na simu");
- me={name,phone,pass,role};
- document.getElementById('auth').classList.add('hidden'); document.getElementById('app').classList.remove('hidden');
- document.getElementById('meName').innerText=name; document.getElementById('meRole').innerText=role;
- if(role==='admin') document.getElementById('adminPanel').classList.remove('hidden');
- if(role==='client'){ document.getElementById('clientPanel').classList.remove('hidden'); try{await addDoc(collection(db,"clients"),{name,phone,role,createdAt:new Date().toISOString()});}catch(e){} }
- if(role==='restaurant'){ document.getElementById('restPanel').classList.remove('hidden'); try{await addDoc(collection(db,"restaurants"),{name,phone,createdAt:new Date().toISOString()});}catch(e){} }
-};
+let me=null, curRole='client', taps=0, lastTap=0;
+window.goHome=()=>{ document.getElementById('home').classList.remove('hidden'); document.getElementById('auth').classList.add('hidden'); document.getElementById('adminAuth').classList.add('hidden'); document.getElementById('app').classList.add('hidden'); };
+window.tapLogo=()=>{ const now=Date.now(); if(now-lastTap>2000) taps=0; lastTap=now; taps++; if(taps>=5){ taps=0; document.getElementById('home').classList.add('hidden'); document.getElementById('adminAuth').classList.remove('hidden'); document.getElementById('tapHint').innerText="🔐 Admin Unlocked!"; } else if(taps>=3) document.getElementById('tapHint').innerText="Tap "+(5-taps)+" zaidi kwa Admin..."; };
+window.chooseRole=(r)=>{ curRole=r; document.getElementById('home').classList.add('hidden'); document.getElementById('auth').classList.remove('hidden'); document.getElementById('authTitle').innerText = r==='client' ? "🧑‍🍽️ Ingia kama Mteja" : "🏪 Ingia kama Restaurant Owner"; };
+window.login=async()=>{ const name=document.getElementById('name').value.trim(), phone=document.getElementById('phone').value.trim(), pass=document.getElementById('pass').value.trim(); if(!name||!phone) return alert("Weka jina na simu"); me={name,phone,pass,role:curRole}; document.getElementById('auth').classList.add('hidden'); document.getElementById('app').classList.remove('hidden'); document.getElementById('meName').innerText=name; document.getElementById('meRole').innerText=curRole; if(curRole==='client'){ document.getElementById('clientPanel').classList.remove('hidden'); try{await addDoc(collection(db,"clients"),{name,phone,role:curRole,createdAt:new Date().toISOString()});}catch(e){} } if(curRole==='restaurant'){ document.getElementById('restPanel').classList.remove('hidden'); try{await addDoc(collection(db,"restaurants"),{name,phone,createdAt:new Date().toISOString()});}catch(e){} } };
+window.adminLogin=()=>{ const u=document.getElementById('adminName').value.trim(), p=document.getElementById('adminPass').value.trim(); if(u==='jmo' && p==='1234'){ me={name:'JMO ADMIN',phone:'admin',role:'admin'}; document.getElementById('adminAuth').classList.add('hidden'); document.getElementById('app').classList.remove('hidden'); document.getElementById('adminPanel').classList.remove('hidden'); document.getElementById('meName').innerText='JMO ADMIN'; document.getElementById('meRole').innerText='admin'; } else alert("Username au Password sio sahihi!"); };
 window.logout=()=>location.reload();
-window.placeOrder=async()=>{
- const food=document.getElementById('food').value, qty=document.getElementById('qty').value, loc=document.getElementById('loc').value||"Tanga";
- try{ await addDoc(collection(db,"orders"),{client:me.name,phone:me.phone,food,qty,loc,status:"Mpya",createdAt:new Date().toISOString()}); alert("✅ Oda imetumwa! Admin na Restaurant wanakuona sasa!"); }catch(e){alert("Hitilafu: "+e.message)}
-};
-onSnapshot(query(collection(db,"clients"),orderBy("createdAt","desc")),s=>{ allClients=s.docs.map(d=>({id:d.id,...d.data()})); document.getElementById('clientCount').innerText=allClients.length; document.getElementById('clientList').innerHTML=allClients.map(c=>`<div class="bg-gray-50 p-2 rounded-lg">👤 <b>${c.name}</b> - ${c.phone} <span class="text-xs text-green-600">• LIVE</span></div>`).join('')||"Hakuna mteja bado"; });
-onSnapshot(query(collection(db,"restaurants"),orderBy("createdAt","desc")),s=>{ allRests=s.docs.map(d=>({id:d.id,...d.data()})); document.getElementById('restCount').innerText=allRests.length; document.getElementById('restList').innerHTML=allRests.map(r=>`<div class="bg-gray-50 p-2 rounded-lg">🏪 <b>${r.name}</b> - ${r.phone}</div>`).join('')||"Hakuna restaurant"; });
-onSnapshot(query(collection(db,"orders"),orderBy("createdAt","desc")),s=>{ allOrders=s.docs.map(d=>({id:d.id,...d.data()})); document.getElementById('orderCount').innerText=allOrders.length;
- document.getElementById('orderList').innerHTML=allOrders.map(o=>`<div class="bg-orange-50 p-2 rounded-lg"><b>${o.food}</b> x${o.qty} - ${o.client} (${o.phone})<br>📍 ${o.loc} - <b>${o.status}</b> <button onclick="confirmOrder('${o.id}')" class="bg-green-500 text-white px-2 py-1 rounded text-xs ml-1">✅ Pesa Imeingia</button></div>`).join('')||"Hakuna oda";
- const mine=allOrders.filter(o=>me&&o.phone===me.phone); document.getElementById('myOrders').innerHTML=mine.map(o=>`<div class="bg-gray-50 p-2 rounded-lg">${o.food} x${o.qty} - <b>${o.status}</b></div>`).join('')||"Huna oda";
- document.getElementById('restOrders').innerHTML=allOrders.map(o=>`<div class="bg-gray-50 p-2 rounded-lg"><b>${o.food}</b> x${o.qty} - ${o.client}<br>📍 ${o.loc} - ${o.status}</div>`).join('')||"Hakuna oda";
-});
+window.placeOrder=async()=>{ const food=document.getElementById('food').value, qty=document.getElementById('qty').value, loc=document.getElementById('loc').value||"Tanga"; try{ await addDoc(collection(db,"orders"),{client:me.name,phone:me.phone,food,qty,loc,status:"Mpya",createdAt:new Date().toISOString()}); alert("✅ Oda imetumwa!"); }catch(e){alert("Hitilafu: "+e.message)} };
+onSnapshot(query(collection(db,"clients"),orderBy("createdAt","desc")),s=>{ const list=s.docs.map(d=>({id:d.id,...d.data()})); document.getElementById('clientCount').innerText=list.length; document.getElementById('clientList').innerHTML=list.map(c=>`<div class="bg-white/5 p-2 rounded-lg">👤 <b>${c.name}</b> - ${c.phone} <span class="text-xs text-green-400">• LIVE</span></div>`).join('')||"Hakuna mteja bado"; });
+onSnapshot(query(collection(db,"restaurants"),orderBy("createdAt","desc")),s=>{ const list=s.docs.map(d=>({id:d.id,...d.data()})); document.getElementById('restCount').innerText=list.length; document.getElementById('restList').innerHTML=list.map(r=>`<div class="bg-white/5 p-2 rounded-lg">🏪 <b>${r.name}</b> - ${r.phone}</div>`).join('')||"Hakuna restaurant"; });
+onSnapshot(query(collection(db,"orders"),orderBy("createdAt","desc")),s=>{ const all=s.docs.map(d=>({id:d.id,...d.data()})); document.getElementById('orderCount').innerText=all.length; document.getElementById('orderList').innerHTML=all.map(o=>`<div class="bg-orange-500/10 p-2 rounded-lg"><b>${o.food}</b> x${o.qty} - ${o.client} (${o.phone})<br>📍 ${o.loc} - <b>${o.status}</b> <button onclick="confirmOrder('${o.id}')" class="bg-green-500 text-white px-2 py-1 rounded text-xs ml-1">✅ Pesa Imeingia</button></div>`).join('')||"Hakuna oda"; const mine=all.filter(o=>me&&o.phone===me.phone); document.getElementById('myOrders').innerHTML=mine.map(o=>`<div class="bg-white/5 p-2 rounded-lg">${o.food} x${o.qty} - <b>${o.status}</b></div>`).join('')||"Huna oda"; document.getElementById('restOrders').innerHTML=all.map(o=>`<div class="bg-white/5 p-2 rounded-lg"><b>${o.food}</b> x${o.qty} - ${o.client}<br>📍 ${o.loc} - ${o.status}</div>`).join('')||"Hakuna oda"; });
 window.confirmOrder=async(id)=>{ try{ await updateDoc(doc(db,"orders",id),{status:"Imelipwa ✅"}); }catch(e){alert(e.message)} };
 </script></body></html>
