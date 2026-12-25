@@ -1,6 +1,13 @@
 <!DOCTYPE html>
 <html lang="sw"><head><meta charset="UTF-8"><meta name="viewport" content="width=device-width,initial-scale=1">
 <title>JMO FOODS</title>
+<link rel="manifest" href="manifest.json">
+<meta name="theme-color" content="#FF6A00">
+<meta name="mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+<meta name="apple-mobile-web-app-title" content="JMO FOODS">
+<link rel="apple-touch-icon" href="https://cdn-icons-png.flaticon.com/512/3075/3075977.png">
 <style>
 *{margin:0;padding:0;box-sizing:border-box;font-family:Arial,sans-serif}
 body{background:#f2f2f2}
@@ -199,4 +206,8 @@ onSnapshot(query(collection(db,"foods"),orderBy("createdAt","desc")),s=>{ allFoo
 onSnapshot(query(collection(db,"restaurants"),orderBy("createdAt","desc")),s=>{ allRests=s.docs.map(d=>({id:d.id,...d.data()})); document.getElementById('restCount').innerText=allRests.length; renderHomeRests(); renderAdmin(); tryAutoLogin(); });
 onSnapshot(query(collection(db,"orders"),orderBy("createdAt","desc")),s=>{ const all=s.docs.map(d=>({id:d.id,...d.data()})); allOrders=all; document.getElementById('orderCount').innerText=all.length; renderAdmin(); renderMyOrders(); });
 window.confirmOrder=async(id)=>{ try{ await updateDoc(doc(db,"orders",id),{status:"Imelipwa ✅ - Pesa Imeingia"}); }catch(e){alert(e.message)} };
-</script></body></html>
+</script>
+<script>
+if('serviceWorker' in navigator){ navigator.serviceWorker.register('sw.js'); }
+</script>
+</body></html>
