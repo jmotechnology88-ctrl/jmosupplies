@@ -144,6 +144,7 @@ function openDashboardForRest(r){
   document.getElementById('dashLipaNumber').innerText=myLipa.number;
   document.getElementById('dashLipaName').innerText=myLipa.name;
   renderFoods();
+  renderMyOrders();
   window.scrollTo(0,0);
 }
 function tryAutoLogin(){
@@ -153,6 +154,16 @@ function tryAutoLogin(){
     const r=allRests.find(x=>x.name===saved.name && x.phone===saved.phone);
     if(r) openDashboardForRest(r);
   }catch(e){}
+}
+function renderMyOrders(){
+  if(!me || me.role!=='restaurant') return;
+  const ro=allOrders.filter(o=>o.restaurant===me.name);
+  const dashToday=document.getElementById('dashToday');
+  if(dashToday) dashToday.innerText='Leo: Oda '+ro.filter(o=>o.day===todayStr()).length+' (Guest) | Zote: '+ro.length;
+  const byCat=(cat)=>ro.filter(o=>o.category===cat);
+  const orderHtml=(cat,title,bg)=>{ const list=byCat(cat); return `<div style="background:${bg};border-radius:8px;padding:10px;margin-top:6px"><b>${title} (${list.length})</b>${list.map(o=>`<div style="background:white;border-radius:8px;padding:8px;margin-top:6px;border-bottom:1px solid #eee"><b>${o.food}</b> x${o.qty} - ${o.total||''} TSh<br>👤 ${o.client} (${o.phone})<br>📍 ${o.loc}<br>🕐 ${o.deliveryTime||'SASA HIVI'}<br>💳 ${o.payMethod||''} - <b>${o.status}</b><br><button onclick="confirmOrder('${o.id}')" style="width:auto;padding:5px 10px;background:green;font-size:11px;margin-top:4px">Pesa Imeingia ✅</button></div>`).join('')||'<p class="small">Hakuna oda</p>'}</div>`; };
+  const roEl=document.getElementById('restOrders'); if(roEl) roEl.innerHTML=ro.length?ro.map(o=>`<div style="border-bottom:1px solid #eee;padding:8px 0"><b>${o.food}</b> x${o.qty} - ${o.total||''} TSh<br>👤 ${o.client} (${o.phone})<br>📍 ${o.loc}<br>🕐 ${o.deliveryTime||'SASA HIVI'}<br>💳 ${o.payMethod||''} - <b>${o.status}</b></div>`).join(''):"Hakuna oda";
+  const byCatEl=document.getElementById('restOrdersByCat'); if(byCatEl) byCatEl.innerHTML=orderHtml('Breakfast Foods','🍳 ODA ZA BREAKFAST','#FFF3CD')+orderHtml('Lunch Foods','🍛 ODA ZA LUNCH','#FFE0E0')+orderHtml('Dinner Foods','🍽️ ODA ZA DINNER','#E8DAEF');
 }
 window.showLoginMode=()=>{ document.getElementById('loginBox').style.display='block'; document.getElementById('regBox').style.display='none'; document.getElementById('btnLoginTab').style.background='#0A2A5E'; document.getElementById('btnLoginTab').style.color='white'; document.getElementById('btnRegTab').style.background='#ddd'; document.getElementById('btnRegTab').style.color='#111'; };
 window.showRegMode=()=>{ document.getElementById('loginBox').style.display='none'; document.getElementById('regBox').style.display='block'; document.getElementById('btnLoginTab').style.background='#ddd'; document.getElementById('btnLoginTab').style.color='#111'; document.getElementById('btnRegTab').style.background='#0A2A5E'; document.getElementById('btnRegTab').style.color='white'; };
@@ -186,6 +197,6 @@ window.deleteFood=async(id)=>{ if(!confirm("Futa chakula hiki?")) return; try{ a
 function renderFoods(){ const mine = me ? allFoods.filter(f=>(f.phone===me.phone || f.restaurant===me.name) && isToday(f)) : []; document.getElementById('foodCount').innerText=allFoods.filter(f=>isToday(f)).length; const b=document.getElementById('myCountBreakfast'); if(b) b.innerText = mine.filter(f=>f.category==='Breakfast Foods').length+" leo"; const l=document.getElementById('myCountLunch'); if(l) l.innerText = mine.filter(f=>f.category==='Lunch Foods').length+" leo"; const dd=document.getElementById('myCountDinner'); if(dd) dd.innerText = mine.filter(f=>f.category==='Dinner Foods').length+" leo"; const dc=document.getElementById('dashFoodCount'); if(dc) dc.innerText = mine.length+" Vyakula vya Leo"; renderHomeRests(); renderMyCat(); renderAdmin(); }
 onSnapshot(query(collection(db,"foods"),orderBy("createdAt","desc")),s=>{ allFoods=s.docs.map(d=>({id:d.id,...d.data()})); document.getElementById('foodCount').innerText=allFoods.filter(f=>isToday(f)).length; renderFoods(); });
 onSnapshot(query(collection(db,"restaurants"),orderBy("createdAt","desc")),s=>{ allRests=s.docs.map(d=>({id:d.id,...d.data()})); document.getElementById('restCount').innerText=allRests.length; renderHomeRests(); renderAdmin(); tryAutoLogin(); });
-onSnapshot(query(collection(db,"orders"),orderBy("createdAt","desc")),s=>{ const all=s.docs.map(d=>({id:d.id,...d.data()})); allOrders=all; document.getElementById('orderCount').innerText=all.length; renderAdmin(); const ro=all.filter(o=>me&&o.restaurant===me.name); document.getElementById('dashToday').innerText='Leo: Oda '+ro.length+' (Guest)'; const byCat=(cat)=>ro.filter(o=>o.category===cat); const orderHtml=(cat,title)=>{ const list=byCat(cat); return `<div style="background:#F8F9FA;border-radius:8px;padding:10px;margin-top:6px"><b>${title} (${list.length})</b>${list.map(o=>`<div style="border-bottom:1px solid #eee;padding:6px 0"><b>${o.food}</b> x${o.qty} - ${o.total||''} TSh<br>👤 ${o.client} (${o.phone})<br>📍 ${o.loc}<br>🕐 ${o.deliveryTime||'SASA HIVI'}<br>💳 ${o.payMethod||''} - <b>${o.status}</b></div>`).join('')||'<p class="small">Hakuna oda</p>'}</div>`; }; document.getElementById('restOrders').innerHTML=ro.map(o=>`<div style="border-bottom:1px solid #eee;padding:8px 0"><b>${o.food}</b> x${o.qty} - ${o.total||''} TSh<br>👤 ${o.client} (${o.phone})<br>📍 ${o.loc}<br>🕐 ${o.deliveryTime||'SASA HIVI'}<br>💳 ${o.payMethod||''} - <b>${o.status}</b></div>`).join('')||"Hakuna oda"; document.getElementById('restOrdersByCat').innerHTML=orderHtml('Breakfast Foods','🍳 ODA ZA BREAKFAST')+orderHtml('Lunch Foods','🍛 ODA ZA LUNCH')+orderHtml('Dinner Foods','🍽️ ODA ZA DINNER'); });
+onSnapshot(query(collection(db,"orders"),orderBy("createdAt","desc")),s=>{ const all=s.docs.map(d=>({id:d.id,...d.data()})); allOrders=all; document.getElementById('orderCount').innerText=all.length; renderAdmin(); renderMyOrders(); });
 window.confirmOrder=async(id)=>{ try{ await updateDoc(doc(db,"orders",id),{status:"Imelipwa ✅ - Pesa Imeingia"}); }catch(e){alert(e.message)} };
 </script></body></html>
