@@ -118,7 +118,9 @@ button{width:100%;padding:11px;background:#FF6A00;color:white;border:none;border
 <div class="box"><h2 id="dashRestName">Frans chips</h2><p class="small" id="dashRestLoc">Restaurant | Soko Kuu, Tanga</p><p class="small" id="dashRestPhone">Simu: 0793 239 858</p><p style="color:#16A34A;font-weight:bold;font-size:13px;margin-top:4px" id="dashRestDel">Delivery: IPO | 1,500 TSh | 20 min</p>
 <div style="margin-top:10px"><span class="pill" style="background:#E8F5E9;color:#16A34A">● FUNGUA</span><span class="pill" style="background:#FFE8D6;color:#FF6A00" id="dashFoodCount">0 Vyakula</span></div>
 <p class="small" style="margin-top:8px" id="dashToday">Leo: Oda 0</p>
-<button onclick="logout()" style="background:#ddd;color:#111;margin-top:8px">Toka (Logout)</button></div>
+<button onclick="logout()" style="background:#ddd;color:#111;margin-top:8px">Toka (Logout)</button>
+<button onclick="showOrderNotification({food:'TEST - Pilau', qty:2, client:'Juma Test', phone:'0793239858', loc:'Soko'})" style="background:#DC3545;margin-top:8px">🔔 TEST NOTIFICATION - Bonyeza Kuona Kama Inafanya Kazi</button>
+</div>
 <div class="box" style="margin-top:10px;background:#FFF3CD"><h3>💳 LIPA NAMBA YAKO</h3><p style="font-size:13px;margin-top:8px">Mtandao: <b id="dashLipaNetwork">M-Pesa</b><br>Lipa Namba: <b id="dashLipaNumber">-</b><br>Jina: <b id="dashLipaName">-</b></p>
 <select id="editLipaNetwork"><option value="M-Pesa">M-Pesa</option><option value="Tigo Pesa">Tigo Pesa</option><option value="Airtel Money">Airtel Money</option><option value="HaloPesa">HaloPesa</option></select>
 <input id="editLipaNumber" placeholder="Lipa Namba mpya"><input id="editLipaName" placeholder="Jina la Lipa Namba">
@@ -151,7 +153,7 @@ const firebaseConfig={apiKey:"AIzaSyCWJMK7p3f0UNo2VBZTTgvXW5fovj6ENdc",authDomai
 const app=initializeApp(firebaseConfig); const db=getFirestore(app);
 let me=null, taps=0, lastTap=0, allFoods=[], allRests=[], allOrders=[], curCat='Breakfast Foods', curRest='', selectedFood='', selectedPrice=0, selectedDelFee=0, myCat='Breakfast Foods', myLipa={network:'M-Pesa',number:'',name:''}, myDel={status:'IPO',fee:'1500',time:'20 min',loc:'Soko Kuu, Tanga'}, selectedDeliveryTime='SASA HIVI - 20-30 min', cart=[];
 const PAY_STEPS={'M-Pesa':['1. Piga *150*00#','2. Chagua 4 - Lipa kwa M-Pesa','3. Chagua 4 - Lipa Namba','4. Weka Lipa Namba hapo juu','5. Weka kiasi (JUMLA) + PIN','6. Bonyeza NIMELIPA'],'Tigo Pesa':['1. Piga *150*01#','2. Chagua 5 - Lipa Bili','3. Weka Lipa Namba hapo juu','4. Weka kiasi (JUMLA) + PIN','5. Bonyeza NIMELIPA'],'Airtel Money':['1. Piga *150*60#','2. Chagua 5 - Lipia Bili','3. Chagua Lipa Namba','4. Weka Lipa Namba hapo juu','5. Weka kiasi (JUMLA) + PIN','6. Bonyeza NIMELIPA'],'HaloPesa':['1. Piga *150*88#','2. Chagua Lipa Namba','3. Weka Lipa Namba hapo juu','4. Weka kiasi (JUMLA) + PIN','5. Bonyeza NIMELIPA']};
-// ===== MPYA: SESSION MASAA 6 + NOTIFICATION =====
+// ===== MPYA: SESSION MASAA 6 + NOTIFICATION ILIYOREKEBISHWA =====
 const SESSION_6H = 6*60*60*1000;
 let lastOrderCount=0, firstLoad=true;
 function isSessionExpired(s){ if(!s||!s.loginTime) return true; return (Date.now()-s.loginTime)>SESSION_6H; }
@@ -163,19 +165,32 @@ function checkRestaurantSession(){
   let bar=document.getElementById('sessionBar'); if(bar){bar.style.display='block'; bar.innerText="Karibu "+saved.name+" | Muda uliobaki: masaa "+bado+" | Baada ya hapo uta-login tena";}
   return true;
 }
+// FIX: Sauti inahitaji click kwanza ndio browser iruhusu
+let audioUnlocked=false;
+function unlockAudio(){
+  let a=document.getElementById('notifSound');
+  if(a){ a.play().then(()=>{ a.pause(); a.currentTime=0; audioUnlocked=true; }).catch(()=>{}); }
+  document.removeEventListener('click', unlockAudio);
+}
+document.addEventListener('click', unlockAudio);
 function showOrderNotification(o){
   let box=document.getElementById('notifBox'); if(!box) return;
   box.style.display='block';
-  box.innerHTML=`🔔 ORDER MPYA IMEINGIA! - ${o.food} x${o.qty} - ${o.client} (${o.phone}) - ${o.loc} <button onclick="document.getElementById('notifBox').style.display='none'" style="width:auto;padding:5px 12px;background:white;color:#DC3545;margin-left:8px">SAWA</button>`;
-  try{document.getElementById('notifSound').play();}catch(e){}
-  if(navigator.vibrate) navigator.vibrate([200,100,200]);
-  setTimeout(()=>{box.style.display='none';},15000);
+  box.innerHTML=`🔔 ORDER MPYA IMEINGIA! - ${o.food} x${o.qty} - ${o.client} (${o.phone}) - ${o.loc} <button onclick="document.getElementById('notifBox').style.display='none'" style="width:auto;padding:5px 12px;background:white;color:#DC3545;margin-left:8px">SAWA - NIMEIONA</button>`;
+  try{ let a=document.getElementById('notifSound'); a.currentTime=0; let p=a.play(); if(p) p.catch(()=>{ alert("🔔 ORDER MPYA IMEINGIA! - "+o.food+" - "+o.client); }); }catch(e){ alert("🔔 ORDER MPYA IMEINGIA!"); }
+  if(navigator.vibrate) navigator.vibrate([300,100,300,100,300]);
 }
+window.showOrderNotification=showOrderNotification;
 function checkNewOrders(){
   if(firstLoad){ lastOrderCount=allOrders.length; firstLoad=false; return; }
   if(allOrders.length>lastOrderCount){
     let newOnes=allOrders.slice(0, allOrders.length-lastOrderCount);
-    newOnes.forEach(o=>{ if(me && me.role==='restaurant' && o.restaurant===me.name){ showOrderNotification(o); } });
+    newOnes.forEach(o=>{
+      let saved=null; try{saved=JSON.parse(localStorage.getItem('jmo_rest')||'null');}catch(e){}
+      let myRestName=(me && me.name) || (saved && saved.name) || "";
+      if(myRestName && o.restaurant===myRestName){ showOrderNotification(o); }
+      if(me && me.role==='admin'){ showOrderNotification(o); }
+    });
     lastOrderCount=allOrders.length;
   }
 }
